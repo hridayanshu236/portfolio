@@ -10,7 +10,7 @@
   --border-strong: #B4C1CB;
   /* Form field outlines need 3:1 against the card: 3.79:1 on white */
   --input-border: #768592;
-  --schematic-image: url("assets/schematic-field.svg");
+  --schematic-image: url("assets/images/schematic-field.svg");
 
   --text: #10161C;
   --text-muted: #4A5560;
@@ -66,7 +66,7 @@
   --border: #2B3C47;
   --border-strong: #455B68;
   --input-border: #647C8A;
-  --schematic-image: url("assets/schematic-field-dark.svg");
+  --schematic-image: url("assets/images/schematic-field-dark.svg");
 
   --text: #E8EEF2;
   --text-muted: #B2C0C9;
@@ -1208,13 +1208,23 @@ button:focus-visible,
   background: var(--surface-muted);
 }
 
-.cert-row:focus-visible {
+/* The link covers its whole row; "verify" sits above it */
+.cert-name::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+.cert-name:focus-visible {
+  outline: none;
+}
+
+.cert-name:focus-visible::after {
+  outline: 2px solid var(--accent);
   outline-offset: -2px;
 }
 
 .cert-right {
-  position: relative;
-  z-index: 1;
   display: flex;
   align-items: center;
   gap: 1rem;
@@ -1222,6 +1232,8 @@ button:focus-visible,
 }
 
 .cert-verify {
+  position: relative;
+  z-index: 1;
   font-family: var(--font-mono);
   font-size: var(--fs-caption);
   color: var(--text-faint);
@@ -1236,8 +1248,6 @@ button:focus-visible,
 }
 
 .cert-name {
-  position: relative;
-  z-index: 1;
   font-size: var(--fs-subhead);
   color: var(--text);
   font-weight: 500;
@@ -1266,12 +1276,12 @@ button:focus-visible,
   transform: none;
 }
 
-.cert-preview iframe {
+.cert-preview img {
   display: block;
   width: 100%;
-  height: min(340px, calc(100vh - 100px));
-  min-height: 180px;
-  border: 0;
+  height: auto;
+  max-height: calc(100vh - 100px);
+  object-fit: contain;
   border-radius: var(--radius);
   background: var(--surface-muted);
 }
@@ -1820,10 +1830,6 @@ button:focus-visible,
   .cert-verify {
     display: inline-flex;
     align-items: center;
-  }
-
-  .cert-preview.active {
-    pointer-events: auto;
   }
 }
 
