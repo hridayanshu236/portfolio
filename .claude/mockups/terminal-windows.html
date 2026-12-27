@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Terminal windows mockup</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --canvas: #EEF2F4; --surface: #FFFFFF; --bar: #F4F7F9; --rule: #D7E0E7; --rule-strong: #B4C1CB;
+    --ink: #10161C; --muted: #4A5560; --faint: #5F6B75; --signal: #1E6E4A; --string: #A6421B;
+    --light-off: #C9D2D9; --shadow: 0 1px 2px rgba(16,22,28,.05), 0 8px 24px -12px rgba(16,22,28,.14);
+    --shadow-focus: 0 1px 2px rgba(16,22,28,.06), 0 18px 40px -18px rgba(16,22,28,.28);
+    --edge: transparent;
+    --schematic: url("../../assets/schematic-field.svg");
+    --display: 'Space Grotesk', sans-serif; --sans: 'IBM Plex Sans', sans-serif; --mono: 'JetBrains Mono', monospace;
+  }
+  :root[data-theme="dark"] {
+    --canvas: #0B1318; --surface: #121D24; --bar: #16232B; --rule: #24343E; --rule-strong: #3A4F5B;
+    --ink: #E8EEF2; --muted: #B2C0C9; --faint: #8FA1AC; --signal: #62C491; --string: #E08A63;
+    --light-off: #34444F; --shadow: 0 10px 30px -18px rgba(0,0,0,.6); --shadow-focus: 0 22px 48px -20px rgba(0,0,0,.75);
+    --edge: rgba(255,255,255,.06);
+    --schematic: url("../../assets/schematic-field-dark.svg");
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--canvas); color: var(--ink); font: 400 16px/1.65 var(--sans); -webkit-font-smoothing: antialiased; }
+
+  .shell { display: grid; grid-template-columns: 220px minmax(0, 1fr); }
+  .tree { position: sticky; top: 0; height: 100vh; padding: 2rem 1.4rem; background: var(--surface); border-right: 1px solid var(--rule); font: 400 12.5px/2 var(--mono); color: var(--faint); display: flex; flex-direction: column; justify-content: space-between; }
+  .tree b { display: block; color: var(--ink); font-weight: 600; font-size: 14px; margin-bottom: 2rem; }
+  .tree ul { list-style: none; }
+  .tree a { color: inherit; text-decoration: none; display: block; padding-left: 1.1em; position: relative; }
+  .tree a.on { color: var(--ink); }
+  .tree a.on::before { content: '▸'; position: absolute; left: 0; color: var(--signal); }
+  .tree button { font: inherit; color: var(--faint); background: none; border: 0; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+
+  main { background: var(--schematic) center top / 1200px 1920px repeat-y; padding: 0 2rem 6rem; }
+  .col { max-width: 900px; margin: 0 auto; }
+  section { padding-top: 5rem; }
+  h2 { font: 600 clamp(1.5rem, 2.6vw, 1.9rem)/1.2 var(--display); letter-spacing: -0.01em; margin: 0 0 1.1rem 2px; }
+
+  .win { background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; box-shadow: var(--shadow), inset 0 1px 0 var(--edge); overflow: hidden; transition: box-shadow .3s ease, border-color .3s ease; }
+  .win.focused { border-color: var(--rule-strong); box-shadow: var(--shadow-focus), inset 0 1px 0 var(--edge); }
+  .bar { position: relative; display: flex; align-items: center; height: 38px; padding: 0 14px; background: var(--bar); border-bottom: 1px solid var(--rule); }
+  .lights { display: flex; gap: 8px; }
+  .lights i { width: 12px; height: 12px; border-radius: 50%; background: var(--light-off); transition: background-color .3s ease; }
+  .win.focused .lights i:nth-child(1) { background: #FF5F57; }
+  .win.focused .lights i:nth-child(2) { background: #FEBC2E; }
+  .win.focused .lights i:nth-child(3) { background: #28C840; }
+  .title { position: absolute; left: 50%; transform: translateX(-50%); font: 500 12px/1 var(--mono); color: var(--faint); white-space: nowrap; }
+  .tool { margin-left: auto; font: 400 11.5px/1 var(--mono); color: var(--faint); }
+  .body { padding: 1.75rem 2rem 2rem; }
+  .cmd { font: 400 13px/1.6 var(--mono); color: var(--faint); margin-bottom: 1rem; }
+  .cmd .p { color: var(--signal); }
+
+  .hero .body { position: relative; padding: 2.5rem 2.25rem 2.5rem; min-height: 420px; }
+  .hero h1 { font: 600 clamp(2.2rem, 5vw, 3.4rem)/1.08 var(--display); letter-spacing: -0.02em; max-width: 12em; }
+  .cur { display: inline-block; width: .45em; height: .82em; background: var(--signal); vertical-align: -0.05em; margin-left: .08em; }
+  .role { font: 500 16px/1.5 var(--mono); color: var(--signal); margin: .75rem 0 1.4rem; }
+  .lede { font-size: 17px; color: var(--muted); max-width: 30em; margin-bottom: 1.4rem; }
+  .meta { font: 400 12.5px/1.6 var(--mono); color: var(--faint); margin-bottom: 2rem; }
+  .btn { display: inline-block; font: 500 13px/1 var(--mono); text-decoration: none; padding: .85rem 1.2rem; border-radius: 6px; background: var(--ink); color: var(--surface); margin-right: 1rem; }
+  .ghost { font: 500 13px/1 var(--mono); color: var(--ink); text-underline-offset: 5px; text-decoration-color: var(--rule-strong); text-decoration-thickness: 2px; }
+  .portrait { position: absolute; right: 1.5rem; bottom: 0; width: 290px; }
+  .waiting { margin-top: 2.25rem; font: 400 13px/1 var(--mono); color: var(--faint); }
+
+  .kv { display: grid; grid-template-columns: 7.5rem minmax(0, 1fr); gap: .3rem 1.25rem; margin-top: 1.4rem; padding-top: 1.2rem; border-top: 1px dashed var(--rule); }
+  .kv dt { font: 400 12px/2 var(--mono); color: var(--faint); }
+  .kv .sub { display: block; font: 400 12px/1.7 var(--mono); color: var(--faint); }
+
+  .log { display: grid; grid-template-columns: 7.5rem 16px minmax(0, 1fr); gap: 0 1rem; align-items: start; }
+  .log .when { font: 400 12px/2 var(--mono); color: var(--faint); }
+  .log .node { width: 9px; height: 9px; border-radius: 50%; border: 2px solid var(--signal); margin-top: .55rem; }
+  .log .what { font-weight: 600; }
+  .log .where { font: 400 12px/1.7 var(--mono); color: var(--faint); }
+
+  .split { display: grid; grid-template-columns: 300px minmax(0, 1fr); }
+  .files { border-right: 1px solid var(--rule); padding: .5rem; }
+  .file { display: grid; grid-template-columns: 18px minmax(0, 1fr) auto; gap: .2rem .7rem; padding: .6rem .7rem; border-radius: 6px; cursor: pointer; }
+  .file:hover { background: var(--bar); }
+  .file.on { background: var(--bar); box-shadow: inset 2px 0 0 var(--signal); border-radius: 0 6px 6px 0; }
+  .file .ic { color: var(--faint); font: 400 13px/1.5 var(--mono); }
+  .file.on .ic, .file.on .nm { color: var(--signal); }
+  .file .nm { font: 500 13px/1.5 var(--mono); }
+  .file .rs { font: 500 12px/1.6 var(--mono); color: var(--ink); font-variant-numeric: tabular-nums; }
+  .file .sm { grid-column: 2 / 4; font-size: 12.5px; line-height: 1.45; color: var(--faint); }
+  .reader { padding: 1.5rem 1.75rem; color: var(--muted); font-size: 15px; }
+  .reader h3 { font: 600 22px/1.3 var(--display); color: var(--ink); margin: .6rem 0 .5rem; }
+  .reader .role-line { font: 400 12px/1.6 var(--mono); color: var(--faint); }
+
+  .prompt-form label { display: block; font: 400 12px/1.6 var(--mono); color: var(--faint); margin-top: .9rem; }
+  .prompt-form input, .prompt-form textarea { width: 100%; font: 400 14px/1.6 var(--mono); color: var(--ink); background: transparent; border: 0; border-bottom: 1px solid var(--rule-strong); padding: .35rem 0; resize: none; outline: 2px solid transparent; }
+  .prompt-form input:focus, .prompt-form textarea:focus { border-bottom-color: var(--signal); }
+  .prompt-form input::placeholder, .prompt-form textarea::placeholder { color: var(--faint); }
+  .send { margin-top: 1.25rem; font: 500 13px/1 var(--mono); background: var(--ink); color: var(--surface); border: 0; border-radius: 6px; padding: .8rem 1.1rem; cursor: pointer; }
+  .reach { margin-top: 1.75rem; padding-top: 1.2rem; border-top: 1px dashed var(--rule); font: 400 13px/2 var(--mono); color: var(--faint); }
+  .reach a { color: var(--ink); text-underline-offset: 4px; text-decoration-color: var(--rule-strong); }
+
+  .note { font: 400 11.5px/1.5 var(--mono); color: var(--faint); margin-top: 2rem; }
+
+  @media (max-width: 900px) {
+    .shell { grid-template-columns: 1fr; }
+    .tree { position: static; height: auto; flex-direction: row; align-items: center; padding: .9rem 1.25rem; border-right: 0; border-bottom: 1px solid var(--rule); }
+    .tree ul, .tree .clock { display: none; }
+    .tree b { margin: 0; }
+    main { padding: 0 1rem 4rem; background: none; }
+    section { padding-top: 3.25rem; }
+    .portrait { display: none; }
+    .hero .body { min-height: 0; padding: 1.75rem 1.25rem; }
+    .body { padding: 1.4rem 1.25rem 1.6rem; }
+    .split { grid-template-columns: 1fr; }
+    .files { border-right: 0; border-bottom: 1px solid var(--rule); }
+    .kv, .log { grid-template-columns: 1fr; }
+    .log .node { display: none; }
+    .tool { display: none; }
+  }
+</style>
+</head>
+<body>
+<div class="shell">
+  <nav class="tree" aria-label="Sections">
+    <div>
+      <b>hridayanshu</b>
+      <ul>
+        <li><a href="#home" class="on">profile.md</a></li>
+        <li><a href="#about">about.md</a></li>
+        <li><a href="#experience">experience.log</a></li>
+        <li><a href="#projects">projects/</a></li>
+        <li><a href="#contact">contact.sh</a></li>
+      </ul>
+    </div>
+    <div><span class="clock">kathmandu 10:42 · </span><button type="button" id="theme">light</button></div>
+  </nav>
+
+  <main>
+    <div class="col">
+      <section id="home">
+        <div class="win hero">
+          <div class="bar"><span class="lights" aria-hidden="true"><i></i><i></i><i></i></span><span class="title">profile.md</span><span class="tool">zsh</span></div>
+          <div class="body">
+            <p class="cmd"><span class="p">~ $</span> whoami</p>
+            <h1>Hridayanshu Raj <span style="white-space:nowrap">Acharya<span class="cur" aria-hidden="true"></span></span></h1>
+            <p class="role">Software Engineer (AI/ML and Data)</p>
+            <p class="lede">I build software around machine-learning models: data pipelines, retrieval systems, APIs, and user-facing applications.</p>
+            <p class="meta">kathmandu, nepal · b.e. computer engineering, expected 2026</p>
+            <a class="btn" href="#">View the work</a><a class="ghost" href="#">Email me</a>
+            <img class="portrait" src="../../assets/avatar.webp" alt="">
+          </div>
+        </div>
+      </section>
+
+      <section id="about">
+        <h2>About</h2>
+        <div class="win">
+          <div class="bar"><span class="lights" aria-hidden="true"><i></i><i></i><i></i></span><span class="title">about.md</span><span class="tool">less</span></div>
+          <div class="body">
+            <p style="color:var(--muted); max-width: 42em">I work across model development, data pipelines, and backend integration. Recent work includes fine-tuning a multilingual transformer on 206K+ sentences and building a multi-agent reinforcement learning system.</p>
+            <dl class="kv">
+              <dt>education</dt>
+              <dd>Kathmandu University, B.E. Computer Engineering<span class="sub">2022 to present · CGPA 3.93 / 4.0</span></dd>
+            </dl>
+          </div>
+        </div>
+      </section>
+
+      <section id="experience">
+        <h2>Experience</h2>
+        <div class="win">
+          <div class="bar"><span class="lights" aria-hidden="true"><i></i><i></i><i></i></span><span class="title">experience.log</span><span class="tool">git log</span></div>
+          <div class="body">
+            <div class="log">
+              <span class="when">Sep 2026 → now</span><span class="node" aria-hidden="true"></span>
+              <div><div class="what">Software Developer (AI/ML and Data)</div><div class="where">Xuno · internship · Kathmandu / hybrid</div></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="projects">
+        <h2>Work</h2>
+        <div class="win">
+          <div class="bar"><span class="lights" aria-hidden="true"><i></i><i></i><i></i></span><span class="title">projects/Ledgr/README.md</span><span class="tool">finder</span></div>
+          <div class="split">
+            <div class="files">
+              <div class="file on"><span class="ic">▾</span><span class="nm">Ledgr</span><span class="rs">SQL + RAG</span><span class="sm">Multimodal LLM finance SaaS with an agent router</span></div>
+              <div class="file"><span class="ic">▸</span><span class="nm">Hate_Speech</span><span class="rs">96.7%</span><span class="sm">XLM-RoBERTa on 206K English and Nepali sentences</span></div>
+              <div class="file"><span class="ic">▸</span><span class="nm">SmartCrimeAI</span><span class="rs">0.94 AUC</span><span class="sm">GNN crime prediction feeding multi-agent RL patrols</span></div>
+              <div class="file"><span class="ic">▸</span><span class="nm">EyeSpy</span><span class="rs">0.87 P</span><span class="sm">YOLO exam-cheating detector</span></div>
+              <div class="file"><span class="ic">▸</span><span class="nm">TamangNetra</span><span class="rs"></span><span class="sm">Translation platform on the TMT API</span></div>
+            </div>
+            <div class="reader">
+              <div class="role-line">role · full-stack AI developer</div>
+              <h3>Ledgr</h3>
+              <p>A multi-user finance SaaS using multimodal LLMs (Gemini Flash) to extract and query data from receipts and bank statements. A LangChain agent router switches between Text-to-SQL for quantitative queries and vector search for qualitative data.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="contact">
+        <h2>Contact</h2>
+        <div class="win">
+          <div class="bar"><span class="lights" aria-hidden="true"><i></i><i></i><i></i></span><span class="title">contact.sh</span><span class="tool">zsh</span></div>
+          <div class="body">
+            <p class="cmd"><span class="p">~ $</span> ./contact.sh</p>
+            <div class="prompt-form">
+              <label for="f">from</label><input id="f" placeholder="your name">
+              <label for="m">message</label><textarea id="m" rows="3" placeholder="what you're building…"></textarea>
+            </div>
+            <button class="send" type="button">send ↵</button>
+            <p class="reach">or <a href="#">hridayanshu23@gmail.com</a> · <a href="#">github</a> · <a href="#">linkedin</a> · <a href="#">+977 9765987179</a></p>
+          </div>
+        </div>
+        <p class="note">mockup · stack.json and certs.log use the same window anatomy</p>
+      </section>
+    </div>
+  </main>
+</div>
+<script>
+  const btn = document.getElementById('theme');
+  btn.addEventListener('click', () => {
+    const r = document.documentElement;
+    r.dataset.theme = r.dataset.theme === 'dark' ? 'light' : 'dark';
+    btn.textContent = r.dataset.theme === 'dark' ? 'light' : 'dark';
+  });
+  const wins = [...document.querySelectorAll('.win')];
+  const links = [...document.querySelectorAll('.tree a')];
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) {
+      wins.forEach(w => w.classList.toggle('focused', w === e.target));
+      const id = e.target.closest('section').id;
+      links.forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + id));
+    }});
+  }, { rootMargin: '-45% 0px -45% 0px' });
+  wins.forEach(w => io.observe(w));
+  wins[0].classList.add('focused');
+</script>
+</body>
+</html>

@@ -1,1 +1,6 @@
-.claude
+# Local only
+.claude/settings.local.json
+.claude/shots/
+
+# A separate git clone that includes Apple's own guideline text: see .claude/skills/SOURCES.md
+.claude/skills/apple-design/
