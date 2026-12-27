@@ -499,102 +499,59 @@ document.addEventListener('DOMContentLoaded', () => {
   loadReadme(folders[0]);
 })();
 
-/* CERT PREVIEW POSITIONING (Desktop only; disabled on mobile) */
-(function setupCertPreviews() {
-  const rows = document.querySelectorAll('.cert-row');
+/* CERT PREVIEWS: an image of the certificate on hover or keyboard focus. The row itself links to the PDF. */
+(function certPreviews() {
+  const wide = window.matchMedia('(min-width: 769px)');
+  const gap = 10;
+  let open = null;
 
-  rows.forEach(row => {
+  function hide() {
+    if (open) open.classList.remove('active');
+    open = null;
+  }
+
+  document.querySelectorAll('.cert-row').forEach(row => {
     const preview = row.querySelector('.cert-preview');
-    if (!preview) return;
-    const frame = preview.querySelector('iframe[data-src]');
+    const image = preview && preview.querySelector('img[data-src]');
+    if (!image) return;
 
     // Move preview to body to escape overflow clipping contexts
     document.body.appendChild(preview);
 
-    function showPreview() {
-      // Disabled in mobile view
-      if (window.innerWidth <= 768) return;
+    function show() {
+      if (!wide.matches) return;
+      if (open !== preview) hide();
 
-      // Fetch the PDF on first preview only, not on page load.
-      if (frame && !frame.getAttribute('src')) frame.setAttribute('src', frame.dataset.src);
-
-      // Close all others first
-      document.querySelectorAll('.cert-preview.active').forEach(p => {
-        if (p !== preview) p.classList.remove('active');
-      });
+      // Fetch the image on first preview only, not on page load. Its width and height reserve the space.
+      if (!image.getAttribute('src')) image.src = image.dataset.src;
 
       const rect = row.getBoundingClientRect();
-      const previewHeight = preview.offsetHeight || 300;
-      const previewWidth = preview.offsetWidth || 500;
-      const gap = 10;
-      const above = rect.top - previewHeight - gap;
+      const { offsetHeight: height, offsetWidth: width } = preview;
+      const above = rect.top - height - gap;
       const below = rect.bottom + gap;
 
       let top;
       if (above >= gap) top = above;
-      else if (below + previewHeight <= window.innerHeight - gap) top = below;
-      else top = Math.max(gap, (window.innerHeight - previewHeight) / 2);
+      else if (below + height <= window.innerHeight - gap) top = below;
+      else top = Math.max(gap, (window.innerHeight - height) / 2);
 
+      const maxLeft = Math.max(gap, window.innerWidth - width - gap);
       preview.style.top = top + 'px';
-
-      const maxLeft = Math.max(gap, window.innerWidth - previewWidth - gap);
       preview.style.left = Math.min(Math.max(gap, rect.left), maxLeft) + 'px';
-
       preview.classList.add('active');
+      open = preview;
     }
 
-    function hidePreview() {
-      preview.classList.remove('active');
-    }
-
-    // Desktop hover & keyboard accessibility only (showPreview ignores narrow screens)
-    row.addEventListener('mouseenter', showPreview);
-    row.addEventListener('mouseleave', hidePreview);
-    row.addEventListener('focusin', showPreview);
-    row.addEventListener('focusout', event => {
-      if (!row.contains(event.relatedTarget)) hidePreview();
-    });
-    row.addEventListener('keydown', event => {
-      if (event.key === 'Escape') hidePreview();
-      if ((event.key === 'Enter' || event.key === ' ') && window.innerWidth > 768) {
-        if (!event.target.closest('.cert-verify')) {
-          event.preventDefault();
-          if (preview.classList.contains('active')) hidePreview();
-          else showPreview();
-        }
-      }
-    });
-
-    // Desktop click toggle
-    row.addEventListener('click', (e) => {
-      if (window.innerWidth <= 768) return;
-      if (e.target.closest('.cert-verify')) return;
-
-      if (preview.classList.contains('active')) {
-        hidePreview();
-      } else {
-        showPreview();
-      }
-    });
+    // A tap opens the PDF, so touch never shows the preview.
+    row.addEventListener('pointerenter', e => { if (e.pointerType !== 'touch') show(); });
+    row.addEventListener('pointerleave', hide);
+    row.addEventListener('focusin', e => { if (e.target.matches(':focus-visible')) show(); });
+    row.addEventListener('focusout', e => { if (!row.contains(e.relatedTarget)) hide(); });
+    row.addEventListener('keydown', e => { if (e.key === 'Escape') hide(); });
   });
 
-  // Automatically dismiss active preview when the page scrolls
-  window.addEventListener('scroll', () => {
-    document.querySelectorAll('.cert-preview.active').forEach(p => p.classList.remove('active'));
-  }, { passive: true });
-
-  // Close preview when clicking outside
-  document.addEventListener('click', (e) => {
-    if (!e.target.closest('.cert-row') && !e.target.closest('.cert-preview')) {
-      document.querySelectorAll('.cert-preview.active').forEach(p => p.classList.remove('active'));
-    }
-  });
-
-  window.addEventListener('resize', () => {
-    if (window.innerWidth <= 768) {
-      document.querySelectorAll('.cert-preview.active').forEach(p => p.classList.remove('active'));
-    }
-  }, { passive: true });
+  window.addEventListener('scroll', hide, { passive: true });
+  window.addEventListener('resize', hide, { passive: true });
 })();
 /* ACTIVE WINDOW: the window crossing the middle of the viewport gets the colored buttons,
    like the focused window on macOS. Purely decorative. */

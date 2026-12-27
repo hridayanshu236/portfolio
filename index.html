@@ -22,13 +22,13 @@
       document.documentElement.dataset.theme = theme;
     })();
   </script>
-  <link rel="icon" type="image/png" href="assets/favicon.png" />
+  <link rel="icon" type="image/png" href="assets/images/favicon.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
     href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&display=swap"
     rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=31" />
+  <link rel="stylesheet" href="style.css?v=32" />
 </head>
 
 <body>
@@ -125,7 +125,7 @@
         <div class="terminal-body">
           <p class="prompt-line">whoami</p>
           <div class="hero-heading">
-            <img src="assets/avatar.webp" alt="" class="hero-avatar" width="96" height="96" decoding="async">
+            <img src="assets/images/avatar.webp" alt="" class="hero-avatar" width="96" height="96" decoding="async">
             <h1 class="hero-name">Hridayanshu Raj Acharya<span class="cursor" aria-hidden="true">_</span></h1>
           </div>
           <p class="hero-role">Software Engineer (AI/ML&nbsp;and&nbsp;Data)</p>
@@ -167,7 +167,7 @@
               </svg>
             </a>
           </div>
-          <img src="assets/avatar.webp" alt="Illustrated portrait of Hridayanshu" class="terminal-portrait-img"
+          <img src="assets/images/avatar.webp" alt="Illustrated portrait of Hridayanshu" class="terminal-portrait-img"
             width="600" height="832" decoding="async">
         </div>
       </div>
@@ -193,7 +193,7 @@
               <ol class="git-log">
                 <li class="git-entry">
                   <p class="git-when"><time datetime="2022">2022</time> <span aria-hidden="true">-</span><span class="sr-only">to</span> present</p>
-                  <span class="git-node"><img src="assets/ku-logo.jpg" alt="Kathmandu University logo" class="organization-logo" width="120"
+                  <span class="git-node"><img src="assets/logos/ku-logo.jpg" alt="Kathmandu University logo" class="organization-logo" width="120"
                       height="120" loading="lazy" decoding="async" /></span>
                   <div class="git-body">
                     <h4 class="git-title">Kathmandu University <span class="git-ref">present</span></h4>
@@ -203,7 +203,7 @@
                 </li>
                 <li class="git-entry">
                   <p class="git-when"><time datetime="2020">2020</time> <span aria-hidden="true">-</span><span class="sr-only">to</span> <time datetime="2022">2022</time></p>
-                  <span class="git-node"><img src="assets/chelsea-logo.jpg" alt="Chelsea World School logo" class="organization-logo" width="120"
+                  <span class="git-node"><img src="assets/logos/chelsea-logo.jpg" alt="Chelsea World School logo" class="organization-logo" width="120"
                       height="120" loading="lazy" decoding="async" /></span>
                   <div class="git-body">
                     <h4 class="git-title">Chelsea World School</h4>
@@ -213,7 +213,7 @@
                 </li>
                 <li class="git-entry">
                   <p class="git-when"><time datetime="2017">2017</time> <span aria-hidden="true">-</span><span class="sr-only">to</span> <time datetime="2020">2020</time></p>
-                  <span class="git-node"><img src="assets/api-logo.jpg" alt="Api School logo" class="organization-logo" width="120"
+                  <span class="git-node"><img src="assets/logos/api-logo.jpg" alt="Api School logo" class="organization-logo" width="120"
                       height="120" loading="lazy" decoding="async" /></span>
                   <div class="git-body">
                     <h4 class="git-title">Api School</h4>
@@ -241,7 +241,7 @@
             <ol class="git-log">
               <li class="git-entry">
                 <p class="git-when"><time datetime="2026-09">Sep 2026</time> <span aria-hidden="true">-</span><span class="sr-only">to</span> present</p>
-                <span class="git-node"><img src="assets/xuno-logo.jpg" alt="Xuno logo" class="organization-logo" width="120"
+                <span class="git-node"><img src="assets/logos/xuno-logo.jpg" alt="Xuno logo" class="organization-logo" width="120"
                     height="120" loading="lazy" decoding="async" /></span>
                 <div class="git-body">
                   <h3 class="git-title">Software Developer (AI/ML and Data) <span class="git-ref">present</span></h3>
@@ -351,8 +351,8 @@
       <div class="container">
         <h2 class="section-title">Certifications</h2>
         <p class="cert-hint">
-          <span class="cert-hint-desktop">Hover a certificate to preview its PDF</span>
-          <span class="cert-hint-mobile">Tap "verify ↗" to view certificate credentials</span>
+          <span class="cert-hint-desktop">Hover to preview, click to open the PDF</span>
+          <span class="cert-hint-mobile">Tap a certificate to open its PDF</span>
         </p>
         <div class="terminal">
           <div class="terminal-bar">
@@ -366,43 +366,38 @@
                 <span>Google</span>
               </div>
 
-              <div class="cert-row" tabindex="0">
-                <span class="cert-name">Google AI Essentials</span>
+              <div class="cert-row">
+                <a href="assets/certs/google-ai-essentials.pdf" target="_blank" rel="noopener" class="cert-name">Google AI Essentials</a>
                 <div class="cert-right">
                   <a href="https://coursera.org/share/545af1a98d5bf46bdca8d4ba1aac16ed" target="_blank"
-                    rel="noopener noreferrer" class="cert-verify">verify
-                    ↗</a>
+                    rel="noopener noreferrer" class="cert-verify">verify ↗</a>
                 </div>
-                <div class="cert-preview" role="tooltip" aria-label="Google AI Essentials certificate preview">
-                  <iframe data-src="certs/google-ai-essentials.pdf#page=1&amp;toolbar=0&amp;navpanes=0&amp;scrollbar=0"
-                    title="Google AI Essentials certificate PDF" loading="lazy" tabindex="-1"></iframe>
+                <div class="cert-preview" aria-hidden="true">
+                  <img data-src="assets/certs/google-ai-essentials.webp" alt="" width="1000" height="773" decoding="async">
                   <div class="cert-preview-label">Google AI Essentials</div>
                 </div>
               </div>
 
-              <div class="cert-row" tabindex="0">
-                <span class="cert-name">Google Data Analysis with Python Specialization</span>
+              <div class="cert-row">
+                <a href="assets/certs/google-data-analysis-with-python.pdf" target="_blank" rel="noopener" class="cert-name">Google Data Analysis with Python Specialization</a>
                 <div class="cert-right">
                   <a href="https://coursera.org/share/7883d39c5e3c723f035e0087305d44a8" target="_blank"
                     rel="noopener noreferrer" class="cert-verify">verify ↗</a>
                 </div>
-                <div class="cert-preview" role="tooltip" aria-label="Google Data Analysis certificate preview">
-                  <iframe data-src="certs/DataAnalysis.pdf#page=1&amp;toolbar=0&amp;navpanes=0&amp;scrollbar=0"
-                    title="Google Data Analysis certificate PDF" loading="lazy" tabindex="-1"></iframe>
+                <div class="cert-preview" aria-hidden="true">
+                  <img data-src="assets/certs/google-data-analysis-with-python.webp" alt="" width="1000" height="773" decoding="async">
                   <div class="cert-preview-label">Google Data Analysis</div>
                 </div>
               </div>
 
-              <div class="cert-row" tabindex="0">
-                <span class="cert-name">Google Cloud Gen AI Academy APAC 2026, Cohort 3</span>
+              <div class="cert-row">
+                <a href="assets/certs/google-gen-ai-academy-cohort-3.pdf" target="_blank" rel="noopener" class="cert-name">Google Cloud Gen AI Academy APAC 2026, Cohort 3</a>
                 <div class="cert-right">
                   <a href="https://certificate.hack2skill.com/verify/2026H2S09GCGENAIAPACC3-P02280" target="_blank"
                     rel="noopener noreferrer" class="cert-verify">verify ↗</a>
                 </div>
-                <div class="cert-preview" role="tooltip" aria-label="Google Cloud Gen AI Academy certificate preview">
-                  <iframe data-src="certs/Cohort3.pdf#page=1&amp;toolbar=0&amp;navpanes=0&amp;scrollbar=0"
-                    title="Google Cloud Gen AI Academy APAC 2026 Cohort 3 certificate PDF" loading="lazy"
-                    tabindex="-1"></iframe>
+                <div class="cert-preview" aria-hidden="true">
+                  <img data-src="assets/certs/google-gen-ai-academy-cohort-3.webp" alt="" width="1000" height="750" decoding="async">
                   <div class="cert-preview-label">Google Cloud Gen AI Academy, Cohort 3</div>
                 </div>
               </div>
@@ -411,47 +406,38 @@
                 <span>Claude Academy</span>
               </div>
 
-              <div class="cert-row" tabindex="0">
-                <span class="cert-name">Claude 101</span>
+              <div class="cert-row">
+                <a href="assets/certs/claude-101.pdf" target="_blank" rel="noopener" class="cert-name">Claude 101</a>
                 <div class="cert-right">
                   <a href="https://academy.claude.com/verify/a96aa9295384f86cd7f5dd8b13ac3601" target="_blank"
                     rel="noopener noreferrer" class="cert-verify">verify ↗</a>
                 </div>
-                <div class="cert-preview" role="tooltip" aria-label="Claude 101 certificate preview">
-                  <iframe data-src="certs/claude-101.pdf#page=1&amp;toolbar=0&amp;navpanes=0&amp;scrollbar=0"
-                    title="Claude 101 certificate PDF" loading="lazy" tabindex="-1"></iframe>
+                <div class="cert-preview" aria-hidden="true">
+                  <img data-src="assets/certs/claude-101.webp" alt="" width="1000" height="732" decoding="async">
                   <div class="cert-preview-label">Claude 101</div>
                 </div>
               </div>
 
-              <div class="cert-row" tabindex="0">
-                <span class="cert-name">Introduction to Model Context Protocol</span>
+              <div class="cert-row">
+                <a href="assets/certs/introduction-to-model-context-protocol.pdf" target="_blank" rel="noopener" class="cert-name">Introduction to Model Context Protocol</a>
                 <div class="cert-right">
                   <a href="https://academy.claude.com/verify/a678cb0dc579ad9d55a5885537fda88a" target="_blank"
                     rel="noopener noreferrer" class="cert-verify">verify ↗</a>
                 </div>
-                <div class="cert-preview" role="tooltip"
-                  aria-label="Introduction to Model Context Protocol certificate preview">
-                  <iframe
-                    data-src="certs/introduction-to-model-context-protocol.pdf#page=1&amp;toolbar=0&amp;navpanes=0&amp;scrollbar=0"
-                    title="Introduction to Model Context Protocol certificate PDF" loading="lazy"
-                    tabindex="-1"></iframe>
+                <div class="cert-preview" aria-hidden="true">
+                  <img data-src="assets/certs/introduction-to-model-context-protocol.webp" alt="" width="1000" height="732" decoding="async">
                   <div class="cert-preview-label">Introduction to Model Context Protocol</div>
                 </div>
               </div>
 
-              <div class="cert-row" tabindex="0">
-                <span class="cert-name">Model Context Protocol: Advanced Topics</span>
+              <div class="cert-row">
+                <a href="assets/certs/model-context-protocol-advanced-topics.pdf" target="_blank" rel="noopener" class="cert-name">Model Context Protocol: Advanced Topics</a>
                 <div class="cert-right">
                   <a href="https://academy.claude.com/verify/36fe03d849177f426e2694fb1e546721" target="_blank"
                     rel="noopener noreferrer" class="cert-verify">verify ↗</a>
                 </div>
-                <div class="cert-preview" role="tooltip"
-                  aria-label="Model Context Protocol Advanced Topics certificate preview">
-                  <iframe
-                    data-src="certs/model-context-protocol-advanced-topics.pdf#page=1&amp;toolbar=0&amp;navpanes=0&amp;scrollbar=0"
-                    title="Model Context Protocol Advanced Topics certificate PDF" loading="lazy"
-                    tabindex="-1"></iframe>
+                <div class="cert-preview" aria-hidden="true">
+                  <img data-src="assets/certs/model-context-protocol-advanced-topics.webp" alt="" width="1000" height="732" decoding="async">
                   <div class="cert-preview-label">Model Context Protocol: Advanced Topics</div>
                 </div>
               </div>
@@ -542,7 +528,7 @@
   <!-- Pinned: marked 15.0.12 is the last release that ships marked.min.js at this path. -->
   <script src="https://cdn.jsdelivr.net/npm/marked@15.0.12/marked.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/dompurify@3.4.16/dist/purify.min.js"></script>
-  <script src="script.js?v=22"></script>
+  <script src="script.js?v=23"></script>
 </body>
 
 </html>
