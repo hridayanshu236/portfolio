@@ -602,18 +602,227 @@ document.addEventListener('DOMContentLoaded', () => {
   window.addEventListener('scroll', hide, { passive: true });
   window.addEventListener('resize', hide, { passive: true });
 })();
+/* CIRCUIT SIGNAL: when a window becomes active, a signal runs along the background's own traces
+   into it, and the trace stays lit until another window takes over. Decorative.
+   The routes come from the background drawing itself, so editing the SVG moves the signal too. */
+const circuitSignal = (() => {
+  const wrap = document.querySelector('.page-wrap');
+  const windows = [...document.querySelectorAll('.terminal')];
+  const TILE = { width: 1200, height: 1920 };
+  const CLEAR = 12; // px kept between the signal and any window edge
+  const NS = 'http://www.w3.org/2000/svg';
+  let traces = null; // polylines in tile units: [[x, y], ...]
+  let current = null; // { win, svg, place }
+  let timer = 0;
+
+  // The drawing only uses M, H and V, and repeats itself turned by 180 degrees.
+  function parse(svgText) {
+    const doc = new DOMParser().parseFromString(svgText, 'image/svg+xml');
+    const lines = [...doc.querySelectorAll('#field path')].map(path => {
+      let x = 0, y = 0;
+      return [...path.getAttribute('d').matchAll(/([MHV])([\d.]+)(?:[ ,]([\d.]+))?/g)].map(([, cmd, a, b]) => {
+        if (cmd === 'M') { x = +a; y = +b; } else if (cmd === 'H') x = +a; else y = +a;
+        return [x, y];
+      });
+    });
+    return lines.concat(lines.map(line => line.map(([x, y]) => [TILE.width - x, TILE.height - y])));
+  }
+
+  const clamp = (value, min, max) => Math.min(Math.max(value, min), max);
+
+  // Follows a trace from a corner until it ends, leaves the view, or comes too close to a window or
+  // heading. It only ever stops on a corner, so scrolling on never shows a line cut off mid-air.
+  function follow(line, from, step, start, area) {
+    const points = [start];
+    let visible = 0;
+    for (let i = from; line[i]; i += step) {
+      const [px, py] = points[points.length - 1];
+      const x = clamp(line[i][0], 0, area.width);
+      const y = line[i][1];
+      const blocked = area.obstacles.some(o =>
+        Math.max(px, x) > o.left && Math.min(px, x) < o.right && Math.max(py, y) > o.top && Math.min(py, y) < o.bottom);
+      if (blocked) break;
+      points.push([x, y]);
+      visible += Math.abs(x - px) + Math.max(Math.min(Math.max(py, y), area.bottom) - Math.max(Math.min(py, y), area.top), 0);
+      if (x !== line[i][0] || y < area.top || y > area.bottom) break;
+    }
+    return { points, visible };
+  }
+
+  // Every way into the window's side around height y: printed lines that already run into it, and
+  // taps, where a short stub joins the window to a trace passing beside it.
+  function routesAt(y, lines, box, area) {
+    const printed = [];
+    const taps = [];
+    const flat = lines.flatMap(line => line.slice(1).map((p, i) => [line[i], p])).filter(([a, b]) => a[1] === b[1]);
+    const alongPrint = (x1, x2) => flat.some(([a, b]) => Math.abs(a[1] - y) < 10
+      && Math.max(a[0], b[0]) > Math.min(x1, x2) && Math.min(a[0], b[0]) < Math.max(x1, x2));
+
+    lines.forEach(line => {
+      for (let i = 1; i < line.length; i++) {
+        const [a, b] = [line[i - 1], line[i]];
+        [[i - 1, -1, a, b], [i, 1, b, a]].forEach(([from, step, near, far]) => {
+          if (a[1] === b[1]) {
+            const edge = near[0] < box.left && far[0] >= box.left ? box.left : near[0] > box.right && far[0] <= box.right ? box.right : null;
+            if (edge === null || Math.abs(a[1] - y) > 10 || a[1] < box.top + 6) return;
+            const corner = [clamp(near[0], 0, area.width), near[1]];
+            const route = follow(line, from + step, step, corner, area);
+            printed.push({ visible: route.visible, points: [[edge, a[1]], ...route.points] });
+          } else {
+            const edge = a[0] < box.left ? box.left : box.right;
+            const beside = a[0] > 0 && a[0] < area.width && (a[0] < box.left - CLEAR || a[0] > box.right + CLEAR);
+            const between = Math.min(a[1], b[1]) < y - CLEAR && Math.max(a[1], b[1]) > y + CLEAR;
+            if (!beside || !between || alongPrint(a[0], edge)) return;
+            const route = follow(line, from, step, [a[0], y], area);
+            taps.push({ visible: route.visible, points: [[edge, y], ...route.points] });
+          }
+        });
+      }
+    });
+    return [printed, taps].map(list => list.sort((a, b) => b.visible - a.visible)[0]).filter(Boolean);
+  }
+
+  // No room beside the windows (phones, tablets): a short wire from the neighbouring window instead.
+  function findWire(win, box, view) {
+    const index = windows.indexOf(win);
+    const down = index > 0 && box.top > view.top + 100;
+    const neighbour = windows[index + (down ? -1 : 1)];
+    if (!neighbour || (!down && box.bottom > view.bottom - 60)) return null;
+    const other = boxOf(neighbour);
+    const start = down ? other.bottom : other.top;
+    const end = down ? box.top : box.bottom;
+    const x = box.right - 32;
+    const bend = start + (end - start) * 0.45;
+    return [[x, start], [x, bend], [x - 28, bend], [x - 28, end]];
+  }
+
+  // Positions are measured from the top left of .page-wrap, like the drawing itself.
+  function boxOf(el) {
+    const page = wrap.getBoundingClientRect();
+    const rect = el.getBoundingClientRect();
+    return { left: rect.left - page.left, right: rect.right - page.left, top: rect.top - page.top, bottom: rect.bottom - page.top };
+  }
+
+  function findRoute(win) {
+    const page = wrap.getBoundingClientRect();
+    const box = boxOf(win);
+    const view = { top: -page.top - 20, bottom: innerHeight - page.top + 20 };
+    if (box.left < 80) return findWire(win, box, view);
+
+    const scale = parseFloat(getComputedStyle(wrap).backgroundSize) / TILE.width;
+    const left = (page.width - TILE.width * scale) / 2;
+    const lines = [];
+    for (let n = Math.max(Math.floor(view.top / (TILE.height * scale)), 0); n * TILE.height * scale < view.bottom; n++) {
+      traces.forEach(line => lines.push(line.map(([x, y]) => [left + x * scale, (y + n * TILE.height) * scale])));
+    }
+
+    const grow = (el, by) => {
+      const { left: l, right, top, bottom } = boxOf(el);
+      return { left: l - by, right: right + by, top: top - by, bottom: bottom + by };
+    };
+    const headings = [...document.querySelectorAll('.section-title, .cert-hint')]; // their background hides the lines
+    const area = { ...view, width: page.width, obstacles: [...windows, ...headings].map(el => grow(el, CLEAR)) };
+
+    // Into the title bar if it's in view and a trace passes there, otherwise a little further down.
+    const lowest = Math.min(box.bottom - 24, view.bottom - 60);
+    const bar = box.top + 16;
+    const first = Math.min(bar > view.top + 100 ? bar : view.top + innerHeight * 0.3, lowest);
+    let best = null;
+    for (let y = first; y <= Math.min(first + 260, lowest); y += 10) {
+      const routes = routesAt(y, lines, box, area);
+      const good = routes.find(route => route.visible > 200);
+      if (good) return good.points.reverse();
+      routes.forEach(route => { if (!best || route.visible > best.visible) best = route; });
+    }
+    return best && best.visible > 90 ? best.points.reverse() : findWire(win, box, view);
+  }
+
+  function make(tag, className, attributes) {
+    const el = document.createElementNS(NS, tag);
+    el.setAttribute('class', className);
+    Object.entries(attributes).forEach(([key, value]) => el.setAttribute(key, value));
+    return el;
+  }
+
+  function draw(points) {
+    const xs = points.map(p => p[0]), ys = points.map(p => p[1]);
+    const x = Math.min(...xs), y = Math.min(...ys);
+    const length = points.reduce((sum, p, i) => sum + (i ? Math.abs(p[0] - points[i - 1][0]) + Math.abs(p[1] - points[i - 1][1]) : 0), 0);
+    const d = 'M' + points.map(p => `${p[0] - x} ${p[1] - y}`).join('L');
+    const [endX, endY] = points[points.length - 1];
+    const head = 26;
+
+    const svg = make('svg', 'signal', { 'aria-hidden': 'true', width: Math.max(...xs) - x || 1, height: Math.max(...ys) - y || 1 });
+    svg.style.cssText = `left:${x}px;top:${y}px;--length:${length};--head:${head};--run:${Math.round(clamp(length * 0.9, 350, 650))}ms`;
+    // A trace that runs off the side of the page has no visible beginning to mark.
+    const [startX, startY] = points[0];
+    if (startX > 0 && startX < wrap.offsetWidth) svg.append(make('circle', 'signal-source', { cx: startX - x, cy: startY - y, r: 2.5 }));
+    svg.append(
+      make('path', 'signal-trace', { d, pathLength: 1 }),
+      make('path', 'signal-head', { d, 'stroke-dasharray': `${head} ${length + head}` }),
+      make('circle', 'signal-node', { cx: endX - x, cy: endY - y, r: 4 })
+    );
+    return svg;
+  }
+
+  const placeOf = win => Object.values(boxOf(win)).map(Math.round).join();
+
+  function disconnect() {
+    if (!current) return;
+    const { svg } = current;
+    current = null;
+    svg.classList.add('is-off');
+    setTimeout(() => svg.remove(), 300);
+  }
+
+  function connect(win, { still = false } = {}) {
+    clearTimeout(timer);
+    if (current && current.win !== win) disconnect();
+    // Wait for the scroll to settle on a window, so jumping down the page doesn't light up every one it passes.
+    timer = setTimeout(() => {
+      if (!traces || (current && !still)) return;
+      const points = findRoute(win);
+      if (current) { current.svg.remove(); current = null; }
+      if (!points) return;
+      const svg = draw(points);
+      svg.classList.toggle('is-still', still);
+      wrap.prepend(svg);
+      current = { win, svg, place: placeOf(win) };
+    }, 140);
+  }
+
+  let active = null;
+  if (wrap && 'ResizeObserver' in window) {
+    fetch('assets/images/schematic-field.svg')
+      .then(response => (response.ok ? response.text() : Promise.reject(new Error(response.status))))
+      .then(text => {
+        traces = parse(text);
+        if (active) connect(active);
+        // If the active window moved (resize, a longer README above it), redraw without the animation.
+        new ResizeObserver(() => {
+          if (current && current.place !== placeOf(current.win)) connect(current.win, { still: true });
+        }).observe(wrap);
+      })
+      .catch(() => {}); // no drawing, no signal
+  }
+
+  return { to(win) { active = win; connect(win); } };
+})();
+
 /* ACTIVE WINDOW: the window crossing the middle of the viewport gets the colored buttons,
    like the focused window on macOS. Purely decorative. */
 (function setupWindowFocus() {
   const windows = document.querySelectorAll('.terminal');
   if (!windows.length) return;
   windows[0].classList.add('is-focused');
+  circuitSignal.to(windows[0]);
   if (!('IntersectionObserver' in window)) return;
 
   const observer = new IntersectionObserver(entries => {
     entries.forEach(entry => {
       if (!entry.isIntersecting) return;
       windows.forEach(win => win.classList.toggle('is-focused', win === entry.target));
+      circuitSignal.to(entry.target);
       const section = entry.target.closest('section[id]');
       if (section) setActiveLink(section.id);
     });

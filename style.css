@@ -55,6 +55,7 @@
   --nav-h: 64px;
   --radius: 6px;
   --ease: 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  --ease-signal: cubic-bezier(0.45, 0, 0.55, 1);
 }
 
 :root[data-theme="dark"] {
@@ -206,12 +207,93 @@ button:focus-visible,
    keeps its strongest routing in the gutters while the dot paper carries the
    texture underneath the reading column. */
 .page-wrap {
+  position: relative;
+  isolation: isolate;
   min-height: 100vh;
   background-color: var(--canvas);
   background-image: var(--schematic-image);
   background-size: 1200px 1920px;
   background-position: center top;
   background-repeat: repeat-y;
+}
+
+/* The signal: a trace lights up and runs into the active window (circuitSignal in script.js).
+   It lies on the printed lines, under everything else. --run is set per trace, by its length. */
+.signal {
+  position: absolute;
+  z-index: -1;
+  overflow: visible;
+  fill: none;
+  stroke: var(--accent);
+  stroke-linejoin: round;
+  pointer-events: none;
+  transition: opacity 0.3s ease;
+}
+
+.signal.is-off {
+  opacity: 0;
+}
+
+.signal-trace {
+  stroke-width: 1.5;
+  stroke-dasharray: 1;
+  animation: signal-run var(--run) var(--ease-signal) backwards;
+}
+
+.signal-head {
+  stroke-width: 3;
+  stroke-linecap: round;
+  opacity: 0;
+  animation: signal-head var(--run) var(--ease-signal);
+}
+
+.signal-node {
+  fill: var(--accent);
+  stroke: none;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: signal-land 0.3s ease-out calc(var(--run) * 0.9) backwards;
+}
+
+.signal-source {
+  fill: var(--accent);
+  stroke: none;
+  animation: signal-fade 0.15s ease backwards;
+}
+
+@keyframes signal-run {
+  from { stroke-dashoffset: 1; }
+}
+
+@keyframes signal-head {
+  /* The px matter: without them the two ends don't interpolate and the head never moves */
+  from { stroke-dashoffset: calc(var(--head) * 1px); opacity: 1; }
+  90% { opacity: 1; }
+  to { stroke-dashoffset: calc(var(--length) * -1px); opacity: 0; }
+}
+
+@keyframes signal-land {
+  from { opacity: 0; transform: scale(2.5); }
+}
+
+.signal.is-still * {
+  animation: none;
+}
+
+/* Reduced motion: the trace fades in where it ends up, nothing travels */
+@media (prefers-reduced-motion: reduce) {
+  .signal-trace,
+  .signal-node {
+    animation: signal-fade 0.3s ease backwards;
+  }
+
+  .signal-head {
+    animation: none;
+  }
+}
+
+@keyframes signal-fade {
+  from { opacity: 0; }
 }
 
 .section {
