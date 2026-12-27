@@ -1,0 +1,71 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "permissions": {
+    "allow": [
+      "Bash(node .claude/scripts/check.mjs)",
+      "Bash(node .claude/scripts/shot.mjs)",
+      "Bash(node .claude/scripts/shot.mjs *)"
+    ],
+    "ask": [
+      "Bash(git push)",
+      "Bash(git push *)",
+      "PowerShell(git push)",
+      "PowerShell(git push *)",
+      "Bash(gh pr merge *)",
+      "PowerShell(gh pr merge *)"
+    ]
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash|PowerShell",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node",
+            "args": [
+              "${CLAUDE_PROJECT_DIR}/.claude/scripts/guard-push.mjs"
+            ],
+            "timeout": 10,
+            "statusMessage": "Checking the push target"
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node",
+            "args": [
+              "${CLAUDE_PROJECT_DIR}/.claude/scripts/check.mjs",
+              "--hook",
+              "edit"
+            ],
+            "timeout": 15,
+            "statusMessage": "Checking the site"
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node",
+            "args": [
+              "${CLAUDE_PROJECT_DIR}/.claude/scripts/check.mjs",
+              "--hook",
+              "stop"
+            ],
+            "timeout": 15,
+            "statusMessage": "Final site check"
+          }
+        ]
+      }
+    ]
+  }
+}
