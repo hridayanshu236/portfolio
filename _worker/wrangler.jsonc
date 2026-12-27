@@ -1,0 +1,25 @@
+{
+  "$schema": "https://unpkg.com/wrangler@4/config-schema.json",
+  "name": "portfolio-contact",
+  "main": "contact.mjs",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": false,
+  "observability": { "enabled": true },
+  // Only this path goes to the Worker. GitHub Pages keeps serving everything else.
+  "routes": [
+    { "pattern": "hridayanshuacharya.com.np/api/contact", "zone_name": "hridayanshuacharya.com.np" }
+  ],
+  "vars": {
+    "SITE_ORIGIN": "https://hridayanshuacharya.com.np",
+    "MAIL_FROM": "contact@hridayanshuacharya.com.np",
+    "MAIL_TO": "hridayanshu23@gmail.com"
+  },
+  // Locked to one recipient, so this can't be abused to email anyone else.
+  "send_email": [
+    { "name": "EMAIL", "destination_address": "hridayanshu23@gmail.com" }
+  ],
+  // Per visitor: 5 messages a minute.
+  "ratelimits": [
+    { "name": "LIMITER", "namespace_id": "2301", "simple": { "limit": 5, "period": 60 } }
+  ]
+}

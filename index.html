@@ -28,7 +28,7 @@
   <link
     href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&display=swap"
     rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=30" />
+  <link rel="stylesheet" href="style.css?v=31" />
 </head>
 
 <body>
@@ -475,14 +475,27 @@
             <p class="prompt-line">./contact.sh</p>
             <p class="contact-sub">For work or collaboration, send me a message.</p>
 
-            <div class="contact-form">
-              <label class="contact-label" for="contact-name">name</label>
-              <input type="text" id="contact-name" class="contact-input" placeholder="your name" autocomplete="name" />
+            <!-- script.js posts this to /api/contact (see _worker/). Without JavaScript it opens the visitor's mail app. -->
+            <form class="contact-form" id="contact-form" action="mailto:hridayanshu23@gmail.com" method="post"
+              enctype="text/plain">
+              <label class="contact-label" for="contact-name">name (optional)</label>
+              <input type="text" id="contact-name" name="name" class="contact-input" placeholder="your name"
+                autocomplete="name" maxlength="100" />
+              <label class="contact-label" for="contact-email">email</label>
+              <input type="email" id="contact-email" name="email" class="contact-input" placeholder="you@example.com"
+                autocomplete="email" maxlength="254" required pattern="[^\s@]+@[^\s@]+\.[^\s@]{2,}"
+                aria-describedby="contact-response" />
               <label class="contact-label" for="contact-message">message</label>
-              <textarea id="contact-message" class="contact-input" rows="3" placeholder="what you're building..."
+              <textarea id="contact-message" name="message" class="contact-input" rows="3"
+                placeholder="what you're building..." maxlength="5000" required
                 aria-describedby="contact-response"></textarea>
-            </div>
-            <button type="button" class="contact-send" id="contact-send">send <span aria-hidden="true">&crarr;</span></button>
+              <!-- Bot trap: hidden from people, so anything that fills it in is refused -->
+              <div class="contact-trap" aria-hidden="true">
+                <label for="contact-topic">leave this empty</label>
+                <input type="text" id="contact-topic" name="topic" tabindex="-1" autocomplete="off" />
+              </div>
+              <button type="submit" class="contact-send" id="contact-send">send <span class="contact-send-key" aria-hidden="true">&crarr;</span></button>
+            </form>
             <p class="contact-response" id="contact-response" aria-live="polite"></p>
 
             <p class="contact-reach">
@@ -529,7 +542,7 @@
   <!-- Pinned: marked 15.0.12 is the last release that ships marked.min.js at this path. -->
   <script src="https://cdn.jsdelivr.net/npm/marked@15.0.12/marked.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/dompurify@3.4.16/dist/purify.min.js"></script>
-  <script src="script.js?v=21"></script>
+  <script src="script.js?v=22"></script>
 </body>
 
 </html>

@@ -7,6 +7,7 @@ A one-page site: `index.html`, `style.css`, `script.js`. No framework, build ste
 
 - GitHub Pages publishes the root of `main` to hridayanshuacharya.com.np. **Never push to `main`**: it redeploys the live site straight away. Work on a branch and open a pull request. The owner decides when to merge. A hook (`scripts/guard-push.mjs`) blocks direct pushes.
 - The repo is public. Every file outside a dot folder is also served on the site, so keep notes, plans and mockups inside `.claude/`. Those are still visible on GitHub: no secrets or private details. Screenshots in `.claude/shots/` stay local.
+- `_worker/` is the contact form backend, a Cloudflare Worker on `/api/contact`. Pages skips it because of the `_`. Merging doesn't deploy it: the owner runs `wrangler deploy` (see its README). After a change there, run `node --test _worker/contact.test.mjs`.
 - When `style.css` or `script.js` changes, raise its `?v=` number in `index.html` once per pull request, or returning visitors keep the old file.
 - Pages runs on Linux: file name case matters, although it doesn't on this Windows machine.
 
