@@ -109,46 +109,91 @@ if (copyEmailBtn && copyFeedback) {
   });
 }
 
-/* CONTACT FORM: builds a prefilled mailto: and "sends" it */
+/* CONTACT FORM: posts to the Cloudflare Worker in _worker/, which emails it to me.
+   If that fails for any reason, the message stays put and the mail app is offered instead. */
 (function contactForm() {
-  const sendBtn = document.getElementById('contact-send');
-  const nameInput = document.getElementById('contact-name');
-  const messageInput = document.getElementById('contact-message');
+  const form = document.getElementById('contact-form');
+  const button = document.getElementById('contact-send');
   const response = document.getElementById('contact-response');
-  if (!sendBtn || !nameInput || !messageInput || !response) return;
+  if (!form || !button || !response) return;
 
   const EMAIL = 'hridayanshu23@gmail.com';
+  const { name, email, message, topic } = form.elements;
+  let sending = false;
 
-  function showResponse(text, isError) {
+  // Our own messages replace the browser's bubbles; the required and pattern rules still apply.
+  form.noValidate = true;
+
+  function show(text, isError) {
     response.textContent = text;
     response.classList.toggle('error', !!isError);
     response.classList.add('show');
   }
 
-  sendBtn.addEventListener('click', () => {
-    const name = nameInput.value.trim();
-    const message = messageInput.value.trim();
+  function refuse(field, text) {
+    field.setAttribute('aria-invalid', 'true');
+    show(text, true);
+    field.focus();
+  }
 
-    if (!message) {
-      showResponse('Write a message first.', true);
-      messageInput.setAttribute('aria-invalid', 'true');
-      messageInput.focus();
-      return;
+  function setSending(on) {
+    sending = on;
+    button.classList.toggle('is-sending', on);
+    // Not `disabled`: that would drop keyboard focus.
+    button.setAttribute('aria-disabled', String(on));
+  }
+
+  function offerMailApp() {
+    const subject = encodeURIComponent(`Portfolio contact${name.value.trim() ? ' from ' + name.value.trim() : ''}`);
+    const link = document.createElement('a');
+    link.href = `mailto:${EMAIL}?subject=${subject}&body=${encodeURIComponent(message.value.trim())}`;
+    link.textContent = 'open it in your mail app';
+    show('That didn\'t go through. Your message is still here: try again, or ', true);
+    response.append(link, '.');
+  }
+
+  form.addEventListener('submit', async e => {
+    e.preventDefault();
+    if (sending) return;
+
+    [email, message].forEach(field => field.removeAttribute('aria-invalid'));
+    email.value = email.value.trim();
+    if (!email.value) return refuse(email, 'Add your email so I can reply.');
+    if (!email.validity.valid) return refuse(email, 'That email address doesn\'t look right.');
+    if (!message.value.trim()) return refuse(message, 'Write a message first.');
+
+    // Copied now, so typing while it sends can't change what's reported below.
+    const data = { name: name.value, email: email.value, message: message.value, topic: topic.value };
+    setSending(true);
+    show('Sending...', false);
+    try {
+      const res = await fetch('/api/contact', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data),
+        signal: AbortSignal.timeout(15000),
+      });
+      const result = await res.json().catch(() => ({}));
+
+      if (res.ok && result.ok) {
+        show(`Sent. My reply will go to ${data.email}.`, false);
+        if (message.value === data.message) form.reset();
+      } else if (result.error === 'email') {
+        refuse(email, 'That email address doesn\'t look right.');
+      } else if (result.error === 'rate') {
+        show('That\'s a few messages in a row. Wait a minute, then send again.', true);
+      } else {
+        offerMailApp();
+      }
+    } catch {
+      offerMailApp();
+    } finally {
+      setSending(false);
     }
-
-    messageInput.removeAttribute('aria-invalid');
-    const subject = encodeURIComponent(`Portfolio contact${name ? ' from ' + name : ''}`);
-    const bodyLines = [message, '', name].join('\n');
-    const body = encodeURIComponent(bodyLines);
-    const mailto = `mailto:${EMAIL}?subject=${subject}&body=${body}`;
-
-    // A mailto: link can't report whether a mail app opened, so don't claim success.
-    showResponse(`Opening your mail app. If nothing opens, email ${EMAIL}.`, false);
-    window.location.href = mailto;
   });
 
-  messageInput.addEventListener('input', () => {
-    if (messageInput.value.trim()) messageInput.removeAttribute('aria-invalid');
+  form.addEventListener('input', e => {
+    if (e.target.validity.valid) e.target.removeAttribute('aria-invalid');
   });
 })();
 

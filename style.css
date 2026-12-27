@@ -1310,6 +1310,12 @@ button:focus-visible,
   margin-top: 0;
 }
 
+/* Off screen rather than display: none, which bots know to skip */
+.contact-trap {
+  position: absolute;
+  left: -9999px;
+}
+
 .contact-input {
   display: block;
   width: 100%;
@@ -1336,6 +1342,11 @@ button:focus-visible,
   box-shadow: 0 1px 0 0 var(--accent);
 }
 
+.contact-input[aria-invalid="true"] {
+  border-bottom-color: var(--accent-2);
+  box-shadow: 0 1px 0 0 var(--accent-2);
+}
+
 .contact-send {
   display: inline-flex;
   align-items: center;
@@ -1358,6 +1369,26 @@ button:focus-visible,
   border-color: var(--text-muted);
 }
 
+/* While sending, the return key becomes a blinking terminal cursor */
+.contact-send.is-sending {
+  cursor: progress;
+}
+
+.contact-send.is-sending .contact-send-key {
+  width: 0.6em;
+  height: 1.1em;
+  overflow: hidden;
+  text-indent: 2em;
+  background: currentColor;
+  animation: blink 1s steps(1) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .contact-send.is-sending .contact-send-key {
+    animation: none;
+  }
+}
+
 .contact-response {
   font-family: var(--font-mono);
   font-size: var(--fs-caption);
@@ -1374,6 +1405,12 @@ button:focus-visible,
 
 .contact-response.error {
   color: var(--accent-2);
+}
+
+.contact-response a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 4px;
 }
 
 .contact-reach {
