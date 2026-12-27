@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<!-- Source of assets/images/social-card.png, the picture shown when the site is shared.
+     To redraw it, from the repo root (Chrome or Edge):
+     chrome --headless --hide-scrollbars --window-size=1200,630 --screenshot=assets/images/social-card.png .claude/mockups/social-card.html -->
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <title>Social card</title>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../../style.css" />
+  <style>
+    body { width: 1200px; height: 630px; overflow: hidden; }
+    .page-wrap { margin: 0; min-height: 0; height: 630px; padding: 66px 72px; background-position: center -40px; }
+    .terminal { height: 100%; }
+    .terminal-bar { min-height: 48px; padding: 0 20px; }
+    .mac-buttons { gap: 11px; }
+    .mac-btn { width: 17px; height: 17px; }
+    .terminal-title { font-size: 20px; }
+    .terminal-body { height: calc(100% - 48px); padding: 46px 52px; }
+    .prompt-line { font-size: 24px; margin-bottom: 40px; }
+    .hero-name { font-size: 76px; line-height: 1.04; margin-bottom: 26px; }
+    .hero-role { font-size: 27px; margin: 0; }
+    .cursor { animation: none; }
+    .terminal .terminal-body > .site { position: absolute; left: 52px; bottom: 42px; font-family: var(--font-mono); font-size: 22px; color: var(--text-muted); }
+    .terminal .terminal-body > .portrait { position: absolute; right: 26px; bottom: 0; width: 400px; height: 400px; object-fit: cover; object-position: center top; }
+  </style>
+</head>
+<body>
+  <div class="page-wrap">
+    <div class="terminal is-focused">
+      <div class="terminal-bar">
+        <span class="mac-buttons"><span class="mac-btn close"></span><span class="mac-btn minimize"></span><span class="mac-btn expand"></span></span>
+        <span class="terminal-title">profile.md · zsh</span>
+      </div>
+      <div class="terminal-body">
+        <p class="prompt-line">whoami</p>
+        <p class="hero-name">Hridayanshu<br />Raj Acharya<span class="cursor">_</span></p>
+        <p class="hero-role">Software Engineer (AI/ML and Data)</p>
+        <p class="site">hridayanshuacharya.com.np</p>
+        <img class="portrait" src="../../assets/images/avatar.webp" alt="" />
+      </div>
+    </div>
+  </div>
+</body>
+</html>

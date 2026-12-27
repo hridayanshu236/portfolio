@@ -14,6 +14,14 @@ function getSavedTheme() {
   }
 }
 
+// The top bar's button. The sidebar layout has the palette's theme commands instead.
+const themeBtn = document.getElementById('theme-btn');
+
+function applyTheme(theme) {
+  document.documentElement.dataset.theme = theme;
+  if (themeBtn) themeBtn.setAttribute('aria-pressed', String(theme === 'dark'));
+}
+
 // theme: 'light', 'dark', or 'system' (forget the override)
 function setTheme(theme) {
   try {
@@ -22,12 +30,19 @@ function setTheme(theme) {
   } catch (error) {
     // The theme still applies when storage is unavailable.
   }
-  document.documentElement.dataset.theme = theme === 'system' ? systemTheme() : theme;
+  applyTheme(theme === 'system' ? systemTheme() : theme);
+}
+
+if (themeBtn) {
+  applyTheme(document.documentElement.dataset.theme);
+  themeBtn.addEventListener('click', () => {
+    setTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
+  });
 }
 
 if (lightSchemeQuery && lightSchemeQuery.addEventListener) {
   lightSchemeQuery.addEventListener('change', () => {
-    if (!getSavedTheme()) document.documentElement.dataset.theme = systemTheme();
+    if (!getSavedTheme()) applyTheme(systemTheme());
   });
 }
 
@@ -218,7 +233,7 @@ if (copyEmailBtn && copyFeedback) {
     { label: 'resume', hint: 'download', action: () => triggerDownload() },
     { label: 'github', hint: 'external ↗', action: () => openLink('https://github.com/hridayanshu236') },
     { label: 'linkedin', hint: 'external ↗', action: () => openLink('https://linkedin.com/in/hridayanshu23') },
-    { label: 'email', hint: 'mailto', action: () => openLink('mailto:hridayanshu23@gmail.com') },
+    { label: 'email', hint: 'contact.sh', action: () => go('#contact') },
     { label: 'theme: light', hint: 'appearance', action: () => { setTheme('light'); close(); } },
     { label: 'theme: dark', hint: 'appearance', action: () => { setTheme('dark'); close(); } },
     { label: 'theme: system', hint: 'appearance', action: () => { setTheme('system'); close(); } },
@@ -249,11 +264,30 @@ if (copyEmailBtn && copyFeedback) {
 
   function openLink(url) {
     close();
-    window.open(url, url.startsWith('mailto:') ? '_self' : '_blank', 'noopener,noreferrer');
+    window.open(url, '_blank', 'noopener,noreferrer');
+  }
+
+  // Moves the highlight without rebuilding the list, which would lose its scroll position.
+  function setActive(index) {
+    const items = list.querySelectorAll('.cmdk-item');
+    if (!items[index]) return;
+    activeIndex = index;
+    items.forEach((item, i) => {
+      item.classList.toggle('active', i === index);
+      item.setAttribute('aria-selected', String(i === index));
+    });
+    input.setAttribute('aria-activedescendant', items[index].id);
+  }
+
+  function moveActive(step) {
+    setActive(Math.min(Math.max(activeIndex + step, 0), filtered.length - 1));
+    const item = list.querySelector('.cmdk-item.active');
+    if (item) item.scrollIntoView({ block: 'nearest' });
   }
 
   function render() {
     list.innerHTML = '';
+    list.scrollTop = 0;
     if (filtered.length === 0) {
       input.removeAttribute('aria-activedescendant');
       const empty = document.createElement('li');
@@ -264,16 +298,16 @@ if (copyEmailBtn && copyFeedback) {
     }
     filtered.forEach((cmd, i) => {
       const item = document.createElement('li');
-      item.className = 'cmdk-item' + (i === activeIndex ? ' active' : '');
+      item.className = 'cmdk-item';
       item.id = `cmdk-option-${i}`;
       item.setAttribute('role', 'option');
-      item.setAttribute('aria-selected', String(i === activeIndex));
       item.innerHTML = `<span class="cmdk-item-label">${cmd.label}</span><span class="cmdk-item-hint">${cmd.hint}</span>`;
-      item.addEventListener('mouseenter', () => { activeIndex = i; render(); });
+      // mousemove, not mouseenter: that also fires when arrow keys scroll the list under a still pointer.
+      item.addEventListener('mousemove', () => { if (i !== activeIndex) setActive(i); });
       item.addEventListener('click', () => cmd.action());
       list.appendChild(item);
     });
-    input.setAttribute('aria-activedescendant', `cmdk-option-${activeIndex}`);
+    setActive(activeIndex);
   }
 
   function filterCommands(query) {
@@ -321,12 +355,10 @@ if (copyEmailBtn && copyFeedback) {
   input.addEventListener('keydown', e => {
     if (e.key === 'ArrowDown') {
       e.preventDefault();
-      activeIndex = Math.min(activeIndex + 1, filtered.length - 1);
-      render();
+      moveActive(1);
     } else if (e.key === 'ArrowUp') {
       e.preventDefault();
-      activeIndex = Math.max(activeIndex - 1, 0);
-      render();
+      moveActive(-1);
     } else if (e.key === 'Enter') {
       e.preventDefault();
       if (filtered[activeIndex]) filtered[activeIndex].action();
@@ -374,7 +406,10 @@ document.addEventListener('DOMContentLoaded', () => {
   const folders = document.querySelectorAll('.folder-btn');
   const readmeContent = document.getElementById('readme-content');
   const readmePath = document.getElementById('readme-path');
-  const readmeRepoLink = document.getElementById('readme-repo-link');
+  const repoLinks = document.querySelectorAll('.repo-link');
+  const readerHead = document.getElementById('reader-head');
+  const readerName = document.getElementById('reader-name');
+  const readerBack = document.getElementById('reader-back');
   const readerPane = document.querySelector('.projects-reader');
   const singleColumn = window.matchMedia('(max-width: 800px)');
 
@@ -427,7 +462,11 @@ document.addEventListener('DOMContentLoaded', () => {
     </div>`;
   }
 
+  let latestRequest = 0;
+
   async function loadReadme(btnEl) {
+    // Replies can arrive out of order: only the project clicked last may fill the pane.
+    const request = ++latestRequest;
     const repo = btnEl.getAttribute('data-repo');
     const owner = btnEl.getAttribute('data-owner') || 'hridayanshu236';
     const readmeFile = btnEl.getAttribute('data-readme') || 'README.md';
@@ -443,7 +482,9 @@ document.addEventListener('DOMContentLoaded', () => {
     const projectName = btnEl.querySelector('.folder-name').textContent;
     readmePath.textContent = `${projectName}/${readmeFile} · less`;
     readmePath.title = readmePath.textContent;
-    readmeRepoLink.href = `https://github.com/${owner}/${repo}`;
+    readerName.textContent = projectName;
+    repoLinks.forEach(link => { link.href = `https://github.com/${owner}/${repo}`; });
+    readerPane.scrollTop = 0;
 
     readmeContent.innerHTML = '<div class="readme-loading"><span class="cursor" aria-hidden="true">_</span> fetching README...</div>';
 
@@ -463,6 +504,7 @@ document.addEventListener('DOMContentLoaded', () => {
       }
 
       const markdown = await response.text();
+      if (request !== latestRequest) return;
 
       readmeContent.innerHTML = buildProjectSummary(btnEl);
 
@@ -477,6 +519,7 @@ document.addEventListener('DOMContentLoaded', () => {
         readmeContent.appendChild(pre);
       }
     } catch (error) {
+      if (request !== latestRequest) return;
       console.error("Failed to load README:", error);
 
       const errorHtml = `<div class="readme-error">[!] Failed to load ${readmeFile} for ${repo}. It might not exist or the repository is private.</div>`;
@@ -490,10 +533,16 @@ document.addEventListener('DOMContentLoaded', () => {
     btn.addEventListener('click', () => {
       loadReadme(btn);
       // In one column the reader sits below the list; bring it into view.
-      if (readerPane && singleColumn.matches) {
-        readerPane.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
+      if (singleColumn.matches) {
+        readerHead.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
       }
     });
+  });
+
+  readerBack.addEventListener('click', () => {
+    const current = document.querySelector('.folder-btn.active');
+    current.focus({ preventScroll: true });
+    current.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'center' });
   });
 
   loadReadme(folders[0]);
