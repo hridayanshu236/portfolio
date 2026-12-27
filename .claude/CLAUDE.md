@@ -27,6 +27,7 @@ Offer real alternatives for big visual choices (`/prototype`, saved in `.claude/
 The site is a desktop of macOS-style terminal windows. Each section is a file or command: `profile.md`, `experience.log`, `stack.json`, `contact.sh`.
 
 - **Active window:** the `.terminal` crossing mid-screen gets `.is-focused` (coloured buttons, stronger shadow, green selection) and drives the active nav link. This is the signature behaviour, so new motion should build on it.
+- **Circuit signal:** when a window becomes active, a signal runs along the background's printed lines into it (`circuitSignal` in `script.js`). It reads its routes from `assets/images/schematic-field.svg`, so paths there may only use `M`, `H` and `V`, and the dark version must keep the same shapes.
 - **Tokens** at the top of `style.css` are the only source for colour, type and easing. Every colour needs a light and a dark value. Text needs 4.5:1 contrast. There are seven type sizes; don't add an eighth.
 - **Accents:** green is primary, rust is for small emphasis only. No pills, neon or gradients.
 - **Type:** system font for reading, JetBrains Mono for terminal elements.
