@@ -52,6 +52,9 @@
   --win-shadow-focus: 0 1px 2px rgba(16, 22, 28, 0.06), 0 18px 40px -18px rgba(16, 22, 28, 0.28);
   --win-edge: transparent;
 
+  /* Spotify allows its icon in plain black or white only */
+  --spotify-mark: #000000;
+
   --nav-h: 64px;
   --radius: 6px;
   --ease: 0.2s cubic-bezier(0.4, 0, 0.2, 1);
@@ -89,6 +92,8 @@
   --win-shadow-focus: 0 22px 48px -20px rgba(0, 0, 0, 0.75);
   /* a faint top highlight separates windows from the dark canvas */
   --win-edge: rgba(255, 255, 255, 0.06);
+
+  --spotify-mark: #FFFFFF;
 }
 
 /* reset & base */
@@ -497,6 +502,171 @@ button:focus-visible,
   color: var(--text-muted);
 }
 
+/* SPOTIFY LINE: what's playing, or played last. In the sidebar, and in the footer below 1080px. */
+.now-playing {
+  display: block;
+  position: relative;
+  margin-top: 1rem;
+  border-radius: var(--radius);
+  font-family: var(--font-mono);
+  font-size: var(--fs-caption);
+  line-height: 1.45;
+  color: var(--text-faint);
+  transition: opacity 0.25s ease;
+}
+
+.now-playing[hidden] {
+  display: none;
+}
+
+/* The sidebar keeps the space free, so the clock above doesn't jump when a song arrives */
+.sidebar .now-playing[hidden] {
+  display: block;
+  visibility: hidden;
+  opacity: 0;
+}
+
+.now-playing-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.375rem;
+}
+
+/* 21px is the smallest size Spotify allows */
+.now-playing-mark {
+  flex: none;
+  width: 21px;
+  height: 21px;
+  fill: var(--spotify-mark);
+}
+
+.now-playing-row {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+}
+
+/* The album cover is the record: it turns while a song plays, and rests upright otherwise */
+.now-playing-art {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  overflow: hidden;
+  background: var(--surface-muted);
+}
+
+.now-playing-art.is-spinning {
+  animation: record-spin 6s linear infinite;
+}
+
+@keyframes record-spin {
+  to { transform: rotate(1turn); }
+}
+
+.now-playing-art img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.now-playing-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.now-playing-line {
+  display: block;
+  min-height: 1.45em;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.now-playing-track {
+  color: var(--text-muted);
+  transition: color var(--ease);
+}
+
+/* A new song fades in */
+.now-playing-art img,
+.now-playing-line > span {
+  transition: opacity 0.25s ease;
+}
+
+@starting-style {
+  .now-playing-art img,
+  .now-playing-line > span {
+    opacity: 0;
+  }
+}
+
+/* Holds the cover still for a closer look (hover does the same below) */
+.now-playing:focus-visible .is-spinning {
+  animation-play-state: paused;
+}
+
+/* A name that's cut off slides along to show the rest. script.js measures it. */
+.now-playing:focus-visible .is-cut {
+  text-overflow: clip;
+}
+
+.now-playing:focus-visible .is-cut > span {
+  display: inline-block;
+  transform: translateX(var(--rest));
+  transition: transform var(--slide) linear 0.2s;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .now-playing:hover .now-playing-track {
+    color: var(--text);
+  }
+
+  .now-playing:hover .is-spinning {
+    animation-play-state: paused;
+  }
+
+  .now-playing:hover .is-cut {
+    text-overflow: clip;
+  }
+
+  .now-playing:hover .is-cut > span {
+    display: inline-block;
+    transform: translateX(var(--rest));
+    transition: transform var(--slide) linear 0.2s;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .now-playing-art.is-spinning {
+    animation: none;
+  }
+
+  .now-playing:hover .is-cut > span,
+  .now-playing:focus-visible .is-cut > span {
+    transition: none;
+  }
+}
+
+/* The footer has room for full names. A set width keeps the icon in place from song to song. */
+.footer .now-playing {
+  width: 280px;
+  max-width: 100%;
+  margin-top: 0;
+}
+
+.footer .now-playing-line {
+  white-space: normal;
+}
+
+@media (min-width: 1080px) {
+  .footer .now-playing {
+    display: none;
+  }
+}
+
 @media (min-width: 1080px) {
   #navbar {
     display: none;
@@ -506,6 +676,7 @@ button:focus-visible,
     display: flex;
     flex-direction: column;
     justify-content: space-between;
+    gap: 1.5rem;
     position: fixed;
     top: 0;
     left: 0;
@@ -1658,7 +1829,7 @@ button:focus-visible,
   align-items: center;
   justify-content: space-between;
   flex-wrap: wrap;
-  gap: 0.75rem;
+  gap: 1.25rem 0.75rem;
 }
 
 .footer p {

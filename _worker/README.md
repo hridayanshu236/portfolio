@@ -1,10 +1,13 @@
-# Contact form backend
+# Site backend
 
-A small Cloudflare Worker. The form on the site posts to `/api/contact`, and this emails the message to the site owner. Replying to that email answers the visitor.
+A small Cloudflare Worker with two jobs:
+
+- **Contact form** (`contact.mjs`): the form posts to `/api/contact`, and this emails the message to the site owner. Replying to that email answers the visitor.
+- **Spotify line** (`now-playing.mjs`): `/api/now-playing` says what the site owner is playing, or played last.
 
 GitHub Pages doesn't publish folders that start with `_`, so this one isn't served on the site. Merging a pull request doesn't deploy it either: that's the last step below.
 
-## Set it up once
+## Set up the contact form once
 
 In the [Cloudflare dashboard](https://dash.cloudflare.com/), on the account that holds the domain:
 
@@ -19,7 +22,26 @@ npx wrangler@4 login
 npx wrangler@4 deploy
 ```
 
-Send yourself a message from the live site to check it. Run the deploy command again whenever `contact.mjs` or `wrangler.jsonc` changes.
+Send yourself a message from the live site to check it. Run the deploy command again whenever a `.mjs` file or `wrangler.jsonc` changes.
+
+## Connect Spotify
+
+You need Spotify Premium. Once:
+
+1. In the [Spotify dashboard](https://developer.spotify.com/dashboard), create an app. Choose **Web API**, and add exactly this redirect URI: `http://127.0.0.1:8124/callback`
+2. From this folder, run `npx wrangler@4 deploy`. The storage for the login is already listed in `wrangler.jsonc`.
+
+Then, and **again every 6 months** because Spotify's login expires (the Worker emails a reminder 14, 7 and 1 days before):
+
+```sh
+node connect-spotify.mjs
+```
+
+It asks for the app's Client ID and Client Secret (both on the app's page in the dashboard), then gives you a link to allow access. Use your own terminal, so the secret isn't shared with anyone.
+
+- **To stop sharing:** remove the app under [Manage apps](https://www.spotify.com/account/apps/) in your Spotify account. The line disappears from the site within about an hour.
+- **If the line is missing:** the site hides it whenever there's no answer. `npx wrangler@4 tail` shows why. `invalid_grant` means the login expired, so connect again.
+- Everyone shares one answer for 30 seconds, so visitors can't use up Spotify's quota.
 
 ## If messages don't arrive
 
@@ -34,5 +56,5 @@ Send yourself a message from the live site to check it. Run the deploy command a
 ## Test
 
 ```sh
-node --test contact.test.mjs
+node --test "*.test.mjs"
 ```

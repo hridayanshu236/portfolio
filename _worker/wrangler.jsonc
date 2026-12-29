@@ -1,14 +1,17 @@
 {
   "$schema": "https://unpkg.com/wrangler@4/config-schema.json",
   "name": "portfolio-contact",
-  "main": "contact.mjs",
+  "main": "index.mjs",
   "compatibility_date": "2026-12-01",
   "workers_dev": false,
   "observability": { "enabled": true },
-  // Only this path goes to the Worker. GitHub Pages keeps serving everything else.
+  // Only these paths go to the Worker. GitHub Pages keeps serving everything else.
   "routes": [
-    { "pattern": "hridayanshuacharya.com.np/api/contact", "zone_name": "hridayanshuacharya.com.np" }
+    { "pattern": "hridayanshuacharya.com.np/api/contact", "zone_name": "hridayanshuacharya.com.np" },
+    { "pattern": "hridayanshuacharya.com.np/api/now-playing", "zone_name": "hridayanshuacharya.com.np" }
   ],
+  // Every morning in Kathmandu: checks whether the Spotify login is about to expire.
+  "triggers": { "crons": ["0 4 * * *"] },
   "vars": {
     "SITE_ORIGIN": "https://hridayanshuacharya.com.np",
     "MAIL_FROM": "contact@hridayanshuacharya.com.np",
@@ -17,6 +20,10 @@
   // Locked to one recipient, so this can't be abused to email anyone else.
   "send_email": [
     { "name": "EMAIL", "destination_address": "hridayanshu23@gmail.com" }
+  ],
+  // Holds the Spotify login.
+  "kv_namespaces": [
+    { "binding": "SPOTIFY", "id": "4f9cef4cca8c4821ad849ee48f0ab9a6" }
   ],
   // Per visitor: 5 messages a minute.
   "ratelimits": [

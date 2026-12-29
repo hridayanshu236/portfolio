@@ -394,6 +394,87 @@ function updateClock() {
   });
 }
 
+/* SPOTIFY LINE: what's playing, or played last. _worker/now-playing.mjs answers; without an answer the line stays hidden. */
+(function nowPlaying() {
+  const line = document.getElementById('now-playing');
+  const footer = document.querySelector('.footer-inner');
+  if (!line || !footer) return;
+
+  // The sidebar is hidden below 1080px, so the footer gets a copy.
+  const copy = line.cloneNode(true);
+  copy.removeAttribute('id');
+  footer.append(copy);
+
+  const EVERY = 60000;
+  let checkedAt = -Infinity;
+  let shown = {};
+
+  function write(el, text) {
+    const span = document.createElement('span'); // new each time, so it fades in
+    span.textContent = text;
+    el.replaceChildren(span);
+  }
+
+  function show(el, song) {
+    el.hidden = !song;
+    if (!song) return;
+    el.href = song.url;
+    el.querySelector('.now-playing-status').textContent = song.playing ? 'playing' : 'last played';
+
+    const art = el.querySelector('.now-playing-art');
+    if (song.url !== shown.url) {
+      write(el.querySelector('.now-playing-track'), song.track);
+      write(el.querySelector('.now-playing-artist'), song.artist);
+      art.replaceChildren();
+      if (song.art) {
+        const cover = new Image(32, 32);
+        cover.alt = '';
+        cover.src = song.art;
+        // Added once it has loaded, so the fade shows. If it can't load, the plain disc stays.
+        cover.decode().then(() => { if (el.href === song.url) art.replaceChildren(cover); }, () => {});
+      }
+    }
+    // When the music stops, the cover finishes its turn so it comes to rest upright.
+    if (song.playing) art.classList.add('is-spinning');
+    art.onanimationiteration = song.playing ? null : () => art.classList.remove('is-spinning');
+  }
+
+  async function check() {
+    // Coming back to the tab checks right away, unless the last answer is still recent.
+    if (document.hidden || performance.now() - checkedAt < EVERY / 2) return;
+    checkedAt = performance.now();
+    let song = null;
+    try {
+      const res = await fetch('/api/now-playing', { cache: 'no-store', signal: AbortSignal.timeout(10000) });
+      if (res.ok) song = await res.json();
+    } catch {
+      // Offline, or no backend here.
+    }
+    // A missed check doesn't make the line vanish halfway through a visit.
+    if (!song && shown.url) song = { ...shown, playing: false };
+    show(line, song);
+    show(copy, song);
+    if (song) shown = song;
+  }
+
+  // Names too long for the sidebar slide along on hover and focus: how far, at 45px a second.
+  function measure() {
+    line.querySelectorAll('.now-playing-line').forEach(el => {
+      el.classList.remove('is-cut');
+      const rest = el.clientWidth - el.scrollWidth;
+      el.style.setProperty('--rest', `${rest}px`);
+      el.style.setProperty('--slide', `${-rest / 45}s`);
+      el.classList.toggle('is-cut', rest < 0);
+    });
+  }
+  line.addEventListener('pointerenter', measure);
+  line.addEventListener('focus', measure);
+
+  check();
+  setInterval(check, EVERY);
+  document.addEventListener('visibilitychange', check);
+})();
+
 /* INIT */
 document.addEventListener('DOMContentLoaded', () => {
   onScroll();
