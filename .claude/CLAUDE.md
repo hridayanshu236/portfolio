@@ -7,7 +7,8 @@ A one-page site: `index.html`, `style.css`, `script.js`. No framework, build ste
 
 - GitHub Pages publishes the root of `main` to hridayanshuacharya.com.np. **Never push to `main`**: it redeploys the live site straight away. Work on a branch and open a pull request. The owner decides when to merge. A hook (`scripts/guard-push.mjs`) blocks direct pushes.
 - The repo is public. Every file outside a dot folder is also served on the site, so keep notes, plans and mockups inside `.claude/`. Those are still visible on GitHub: no secrets or private details. Screenshots in `.claude/shots/` stay local.
-- `_worker/` is the contact form backend, a Cloudflare Worker on `/api/contact`. Pages skips it because of the `_`. Merging doesn't deploy it: the owner runs `wrangler deploy` (see its README). After a change there, run `node --test _worker/contact.test.mjs`.
+- `_worker/` is the backend, a Cloudflare Worker: `/api/contact` sends the contact form, `/api/now-playing` feeds the Spotify line. Pages skips it because of the `_`. Merging doesn't deploy it: the owner runs `wrangler deploy` (see its README). After a change there, run `node --test "_worker/*.test.mjs"`.
+- To see the site locally, run `node .claude/scripts/server.mjs` (http://localhost:8123). It gives the Spotify line a made-up song.
 - Images go in `assets/images/`, logos in `assets/logos/`, certificates in `assets/certs/`: web-ready versions only, names in kebab-case. Each certificate is a PDF plus a 1000px-wide WebP preview with the same name. `resume.pdf` stays in the root because people may have that link.
 - When `style.css` or `script.js` changes, raise its `?v=` number in `index.html` once per pull request, or returning visitors keep the old file.
 - Pages runs on Linux: file name case matters, although it doesn't on this Windows machine.
@@ -36,6 +37,7 @@ The site is a desktop of macOS-style terminal windows. Each section is a file or
 
 ## Motion
 
+- The Spotify line's round, turning album cover is the owner's choice. It turns only while a song plays.
 - One memorable moment beats many small ones. No fade-in on every section; scroll reveals were removed on purpose.
 - The command palette (`/` or Ctrl+K) never animates.
 - Animate `transform` and `opacity`, name the transitioned properties, and always handle `prefers-reduced-motion`.
